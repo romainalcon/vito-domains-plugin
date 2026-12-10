@@ -11,7 +11,7 @@ class Plugin extends AbstractPlugin
 {
     protected string $name = 'Hosted Domains API';
 
-    protected string $description = 'Adds REST endpoints to list, add (alias + Let\'s Encrypt) and remove the hosted domains of a site.';
+    protected string $description = 'Adds REST endpoints to list, add (alias + Let\'s Encrypt), re-check, force-activate and remove the hosted domains of a site.';
 
     public function boot(): void
     {
@@ -29,6 +29,12 @@ class Plugin extends AbstractPlugin
                 Route::get('/{hostedDomain}', [HostedDomainApiController::class, 'show'])
                     ->middleware('ability:read')
                     ->name('api.projects.servers.sites.hosted-domains.show');
+                Route::post('/{hostedDomain}/check-dns', [HostedDomainApiController::class, 'checkDns'])
+                    ->middleware('ability:write')
+                    ->name('api.projects.servers.sites.hosted-domains.check-dns');
+                Route::post('/{hostedDomain}/force-activate', [HostedDomainApiController::class, 'forceActivate'])
+                    ->middleware('ability:write')
+                    ->name('api.projects.servers.sites.hosted-domains.force-activate');
                 Route::delete('/{hostedDomain}', [HostedDomainApiController::class, 'destroy'])
                     ->middleware('ability:write')
                     ->name('api.projects.servers.sites.hosted-domains.delete');

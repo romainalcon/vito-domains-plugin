@@ -2,12 +2,15 @@
 
 namespace App\Vito\Plugins\Romainalcon\VitoDomainsPlugin\Http;
 
+use App\Actions\HostedDomain\ActivateHostedDomain;
 use App\Actions\HostedDomain\CreateHostedDomain;
 use App\Actions\HostedDomain\DeleteHostedDomain;
+use App\Enums\HostedDomainStatus;
 use App\Enums\HostedDomainType;
 use App\Enums\SslMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\HostedDomainResource;
+use App\Jobs\HostedDomain\CheckDomainJob;
 use App\Models\HostedDomain;
 use App\Models\Project;
 use App\Models\Server;
@@ -47,6 +50,35 @@ class HostedDomainApiController extends Controller
         $this->assertBelongsToSite($hostedDomain, $site);
 
         return new HostedDomainResource($hostedDomain);
+    }
+
+    public function checkDns(Project $project, Server $server, Site $site, HostedDomain $hostedDomain): HostedDomainResource
+    {
+        $this->authorize('update', [$hostedDomain, $site, $server]);
+        $this->validateRoute($project, $server, $site);
+        $this->assertBelongsToSite($hostedDomain, $site);
+
+        $hostedDomain->status = HostedDomainStatus::UPDATING;
+        $hostedDomain->save();
+
+        dispatch(new CheckDomainJob($hostedDomain))->onQueue('ssh');
+
+        return new HostedDomainResource($hostedDomain->refresh());
+    }
+
+    /**
+     * Skips Vito's own DNS/HTTP verification. The caller is responsible for
+     * having checked that the domain points to the server.
+     */
+    public function forceActivate(Project $project, Server $server, Site $site, HostedDomain $hostedDomain): HostedDomainResource
+    {
+        $this->authorize('update', [$hostedDomain, $site, $server]);
+        $this->validateRoute($project, $server, $site);
+        $this->assertBelongsToSite($hostedDomain, $site);
+
+        app(ActivateHostedDomain::class)->activate($hostedDomain);
+
+        return new HostedDomainResource($hostedDomain->refresh());
     }
 
     public function destroy(Project $project, Server $server, Site $site, HostedDomain $hostedDomain): Response
