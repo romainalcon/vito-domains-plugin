@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Vito\Plugins\RomainAlcon\VitoDomainsPlugin;
+namespace App\Vito\Plugins\Romainalcon\VitoDomainsPlugin;
 
 use App\Plugins\AbstractPlugin;
-use App\Vito\Plugins\RomainAlcon\VitoDomainsPlugin\Http\HostedDomainApiController;
+use App\Vito\Plugins\Romainalcon\VitoDomainsPlugin\Http\HostedDomainApiController;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 

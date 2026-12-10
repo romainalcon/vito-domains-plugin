@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Vito\Plugins\RomainAlcon\VitoDomainsPlugin\Http;
+namespace App\Vito\Plugins\Romainalcon\VitoDomainsPlugin\Http;
 
 use App\Actions\HostedDomain\CreateHostedDomain;
 use App\Actions\HostedDomain\DeleteHostedDomain;
