@@ -1,0 +1,6 @@
+{
+    "name": "romainalcon/vito-domains-plugin",
+    "description": "VitoDeploy plugin exposing hosted domains (aliases + Let's Encrypt) through the REST API.",
+    "type": "library",
+    "license": "MIT"
+}
